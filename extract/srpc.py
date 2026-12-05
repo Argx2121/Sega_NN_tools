@@ -1,7 +1,7 @@
-from ..modules.game_specific.srpc.extract_image import ExtractImage
+from ..modules.game_specific.sr.extract_image import ExtractImage
 from ..modules.nn.nn import ReadNn
 from ..modules.util import *
-from ..modules.game_specific.srpc.read_archive import read_archive
+from ..modules.game_specific.sr.read_archive import read_archive
 
 
 # ImportHelper is a helper class, defines filename and
