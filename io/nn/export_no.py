@@ -69,7 +69,7 @@ class ExportSegaNO(bpy.types.Operator, ExportHelper):
     X: EnumProperty(
         name="Game",
         description="Game the asset is from (to get the correct game variant)",
-        items=xn_list[-1::],
+        items=(("SonicRiders_X", "Sonic Riders", "Sonic Riders Model | 21 Feb 2006"),),
     )
     Z: EnumProperty(
         name="Game",
