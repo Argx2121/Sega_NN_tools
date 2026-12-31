@@ -57,7 +57,7 @@ Required to read / write material data from file
 #### modules/blender/model_assets/node_groups.py
 Required to have the material logic function
 - Make node groups for blender and export them out
-  1. Download my [node group extractor](https://github.com/Argx2121/node_to_code), the usage guide is in the read me.
+  1. Download my [node group extractor](https://github.com/Argx2121/misc_blender_scripts/tree/master/node_to_code), the usage guide is in the read me.
   2. Make your node groups. You can base them off an existing node by changing `bpy.data.node_groups.new('.NN_*'` to `bpy.data.node_groups.new('NN_*'` (removing the dot). You can then add it to a scene via blenders node group menu.
   3. After you have made your node, use the script from you downloaded to export the group to a file.
 - Add the node groups to this file (`modules/blender/model_assets/node_groups.py`)
