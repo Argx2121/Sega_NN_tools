@@ -68,6 +68,19 @@ class Read:
                 # noinspection PyTypeChecker
                 texture_names[i] = read_str_terminated(f)
             f.seek(end_of_block)
+        elif self.format_type == "SonicTheHedgehog4EpisodeIIOuya_L":
+            f.seek(4, 1)
+            texture_start = read_int(f)
+            f.seek(self.post_info + texture_start)
+            texture_names = [read_int_tuple(f, 6)[2] for _ in range(texture_count)]
+            f.seek(self.post_info + texture_start)
+            texture_interp = [read_short_tuple(f, 12)[6:8] for _ in range(texture_count)]
+            texture_interp = [(interp_min(a[0]), interp_mag(a[1])) for a in texture_interp]
+            for i in range(texture_count):
+                f.seek(self.post_info + texture_names[i])
+                # noinspection PyTypeChecker
+                texture_names[i] = read_str_terminated(f)
+            f.seek(end_of_block)
         else:
             texture_start = read_int(f)
             f.seek(self.post_info + texture_start)
