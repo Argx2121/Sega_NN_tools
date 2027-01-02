@@ -70,6 +70,13 @@ class Read:
             data = read_int_tuple(f, 11)
             self.face_info.append(self.FaceInfo(data[9], 0, 0, data[10]))
 
+    def _lno_info_3(self, info_offset):
+        f = self.f
+        for offset in info_offset:
+            f.seek(offset + self.start)
+            data = read_int_tuple(f, 14)
+            self.face_info.append(self.FaceInfo(data[3], 0, 0, data[10]))
+
     def _ino_info(self, info_offset):
         f = self.f
         for offset in info_offset:
@@ -467,8 +474,12 @@ class Read:
         return self.face_list
 
     def lno(self):
-        info_offset = self._le_offsets()
-        self._lno_info(info_offset)
+        if self.format_type == "SonicTheHedgehog4EpisodeIIOuya_L":
+            info_offset = self._le_offsets_4()
+            self._lno_info_3(info_offset)
+        else:
+            info_offset = self._le_offsets()
+            self._lno_info(info_offset)
         self._lno_indices()
         return self.face_list
 

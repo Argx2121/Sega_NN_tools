@@ -1051,10 +1051,9 @@ class Read:
         f = self.f
         start = self.start
         for offset in self.vert_info_offset:
-            f.seek(offset + start + 4)
-            vertex_count, info_count, info_offset = read_int_tuple(f, 3)
-            f.seek(8, 1)
-            v_bone_count, v_bone_off = read_int_tuple(f, 2)
+            f.seek(offset + start)
+            _, vertex_count, info_count, _, v_bone_count, _ = read_int_tuple(f, 6)
+            info_offset, vertex_start, v_bone_off = read_long_tuple(f, 3)
             f.seek(v_bone_off + start)
             v_bone_list = read_short_tuple(f, v_bone_count)
 
@@ -1068,8 +1067,8 @@ class Read:
             }
 
             for _ in range(info_count):
-                data = read_int_tuple(f, 5)
-                v_offset.append(data[-1])
+                data = read_int_tuple(f, 6)
+                v_offset.append(data[-2])
                 if data[0] in det_format:
                     v_format.append(det_format[data[0]])
                 else:
@@ -1180,35 +1179,40 @@ class Read:
 
     def _lno_vertices_ouya(self):
         def pos():
-            b_len = sum_block_len // 4
+            data = read_float_tuple(f, 3 * vertex_count)
             for v in range(vertex_count):
-                v_positions.append(data_float[v * b_len + block_off: v * b_len + 3 + block_off])
+                v_positions.append(data[v * 3: v * 3 + 3])
 
         def norm():
-            b_len = sum_block_len // 4
+            read_aligned(f, 4)
+            data = read_float_tuple(f, 3 * vertex_count)
             for v in range(vertex_count):
-                v_normals.append(data_float[v * b_len + block_off: v * b_len + 3 + block_off])
+                v_normals.append(data[v * 3: v * 3 + 3])
 
         def uv():
-            b_len = sum_block_len // 4
+            read_aligned(f, 4)
+            data = read_float_tuple(f, 2 * vertex_count)
             for v in range(vertex_count):
-                v_uvs.append(data_float[v * b_len + block_off: v * b_len + 2 + block_off])
+                v_uvs.append((data[v * 2], - data[v * 2 + 1] + 1))
 
         def wx():
-            b_len = sum_block_len // 4
+            data = read_float_tuple(f, 2 * vertex_count)
             for v in range(vertex_count):
-                v_wxs.append(data_float[v * b_len + block_off: v * b_len + 2 + block_off])
+                v_wxs.append((data[v * 2], - data[v * 2 + 1] + 1))
 
         def wei():
-            b_len = sum_block_len // 4
-            for v in range(vertex_count):
-                w = data_float[v * b_len + block_off: v * b_len + 3 + block_off]
-                v_weights.append((w[0], w[1], w[2], 1 - w[0] - w[1] - w[2]))
+            for _ in range(vertex_count):
+                var = [a / 255 for a in read_byte_tuple(f, block_size)]
+                if len(var) > 1:
+                    var.append(1 - sum(var))
+                else:
+                    var = (var[0], 1 - var[0])
+                # noinspection PyTypeChecker
+                v_weights.append(var)
 
         def bone():
-            b_len = sum_block_len
-            for v in range(vertex_count):
-                v_bones.append(data_byte[v * b_len + block_off*4: v * b_len + 4 + block_off*4])
+            for _ in range(vertex_count):
+                v_bones.append(read_byte_tuple(f, block_size))
 
         def unknown():
             pass
@@ -1224,9 +1228,6 @@ class Read:
             block_len = {"pos": 12, "norm": 12, "unknown": 12, "uv": 8, "weight": 12, "bone": 4, "wx": 8,}
             sum_block_len = sum([block_len[a] for a in info.vertex_block_type])
             f.seek(info.vertex_offset[0] + self.start)
-            vertex_buffer = f.read(sum_block_len * vertex_count)
-            data_float = unpack(str(len(vertex_buffer) // 4) + "f", vertex_buffer)
-            data_byte = unpack(str(len(vertex_buffer)) + "B", vertex_buffer)
             block_off = 0
 
             for i in range(len(info.vertex_offset)):
@@ -2177,11 +2178,12 @@ class Read:
             return self._ino_vertices()
 
     def lno(self):
-        self._le_offsets()
         if self.format_type == "SonicTheHedgehog4EpisodeIIOuya_L":
+            self._le_offsets_4()
             self._lno_info_ouya()
             return self._lno_vertices_ouya()
         else:
+            self._le_offsets()
             self._lno_info()
             return self._lno_vertices()
 

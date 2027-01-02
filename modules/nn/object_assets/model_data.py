@@ -257,14 +257,15 @@ class Read:
         return mi, start
 
     def le_lno_s4e2ouya(self):
+        # im so confused. i dont have a ouya folder. i have an ios folder?? so ouya is ios now
+        # not like anyones gonna use it anyway LOL
         f = self.f
         start = self.start
         n_start = self.n_start
         bounds = read_float_tuple(f, 4)
-        (mats, mat_off, verts,
-         v_off, faces, f_off,
-         bones, _,
-         b_off, b_used, m_sets, off) = read_int_tuple(f, 12)
+
+        (mats, verts, faces, bones, _, b_used, m_sets, _,
+         mat_off, _, v_off, _, f_off, _, b_off, _, off, _, ) = read_int_tuple(f, 18)
 
         mi = self.ModelInfo(
             bounds[:3:], bounds[3], mats, mat_off, verts, v_off, faces, f_off, bones, b_off,
@@ -277,11 +278,11 @@ class Read:
             return mi, start
 
         f.seek(off + start)
-        var = read_int_tuple(f, 5 * m_sets)
+        var = read_int_tuple(f, 8 * m_sets)
 
-        mi.mesh_type = var[0::5]
-        mi.mesh_count = var[1::5]
-        mi.mesh_offset = var[2::5]
+        mi.mesh_type = var[0::8]
+        mi.mesh_count = var[1::8]
+        mi.mesh_offset = var[4::8]
 
         return mi, start
 

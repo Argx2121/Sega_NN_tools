@@ -228,6 +228,12 @@ class Read:
             f.seek(offset + self.start)
             self.material_offsets.append(self.GenericInfo(*read_int_tuple(f, 2), *read_long_tuple(f, 2), read_int(f), read_long(f)))
 
+    def _ino_lno_info_3(self):
+        f = self.f
+        for offset in self.info_offset:
+            f.seek(offset + self.start)
+            self.material_offsets.append(self.GenericInfo(*read_int_tuple(f, 2), *read_long_tuple(f, 2), read_int_tuple(f, 2)[0], read_long(f)))
+
     def _cno_eno_info(self):
         f = self.f
         for offset in self.info_offset:
@@ -272,6 +278,16 @@ class Read:
             f.seek(offset.color_offset + self.start)
             self.colour_list.append(self.Colour2(
                 read_int(f),
+                read_float_tuple(f, 4), read_float_tuple(f, 4), read_float_tuple(f, 4),
+                read_float_tuple(f, 4), self._from_shininess(read_float(f)), read_float(f)
+            ))
+
+    def _ino_lno_zno_colour2(self):
+        f = self.f
+        for offset in self.material_offsets:
+            f.seek(offset.color_offset + self.start)
+            self.colour_list.append(self.Colour2(
+                read_long(f),
                 read_float_tuple(f, 4), read_float_tuple(f, 4), read_float_tuple(f, 4),
                 read_float_tuple(f, 4), self._from_shininess(read_float(f)), read_float(f)
             ))
@@ -1073,14 +1089,14 @@ class Read:
 
     def lno_s4e2(self):
         self._le_offsets_4()
-        self._ino_lno_info_2()
-        self._ino_lno_zno_colour()
+        self._ino_lno_info_3()
+        self._ino_lno_zno_colour2()
         self._lno_texture()
         return self._return_data_lno()
 
     def lno_s4e2ouya(self):
-        self._le_offsets()
-        self._ino_lno_info_2()
+        self._le_offsets_4()
+        self._ino_lno_info_3()
         self._ino_lno_zno_colour()
         self._lno_texture()
         return self._return_data_lno()
